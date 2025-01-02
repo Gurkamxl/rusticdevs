@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rust Clock</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(45deg, #1a1a1a, #4a4a4a);
+            font-family: Arial, sans-serif;
+        }
+        .clock {
+            padding: 2rem 4rem;
+            border-radius: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        #time {
+            font-size: 4rem;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="clock">
+        <div id="time">00:00:00</div>
+    </div>
+    <script>
+        function updateTime() {
+            fetch('/time')
+                .then(response => response.text())
+                .then(time => {
+                    document.getElementById('time').textContent = time;
+                });
+        }
+        
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>
