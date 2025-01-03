@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>RPS Game</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        .game-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .choice-btn {
+            margin: 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        .choice-btn:hover {
+            background: #0056b3;
+        }
+        #game-status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Rock Paper Scissors</h1>
+        <div id="game-status">Waiting for connection...</div>
+        <div id="choices" style="display:none;">
+            <button class="choice-btn" onclick="makeMove('rock')">Rock</button>
+            <button class="choice-btn" onclick="makeMove('paper')">Paper</button>
+            <button class="choice-btn" onclick="makeMove('scissors')">Scissors</button>
+        </div>
+    </div>
+
+    <script>
+        let ws;
+        let playerId;
+        let gameId;
+
+        function connect() {
+            ws = new WebSocket(`ws://${window.location.hostname}:3030/ws`);
+            
+            ws.onopen = () => {
+                document.getElementById('game-status').textContent = 'Connected! Waiting for opponent...';
+                document.getElementById('choices').style.display = 'block';
+            };
+
+            ws.onmessage = (event) => {
+                const game = JSON.parse(event.data);
+                if (game.result) {
+                    document.getElementById('game-status').textContent = game.result;
+                    document.getElementById('choices').style.display = 'none';
+                }
+            };
+
+            ws.onclose = () => {
+                document.getElementById('game-status').textContent = 'Connection lost. Reconnecting...';
+                setTimeout(connect, 1000);
+            };
+        }
+
+        function makeMove(choice) {
+            if (ws.readyState === WebSocket.OPEN) {
+                const move = {
+                    game_id: gameId || "default",
+                    player_id: playerId || "default",
+                    choice: choice
+                };
+                ws.send(JSON.stringify(move));
+                document.getElementById('game-status').textContent = 'Move made! Waiting for opponent...';
+                document.getElementById('choices').style.display = 'none';
+            }
+        }
+
+        connect();
+    </script>
+</body>
+</html>
