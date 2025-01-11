@@ -1,0 +1,15 @@
+[package]
+name = "network_scanner"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+tokio = { version = "1.36.0", features = ["full"] }
+ipnetwork = "0.20.0"
+pnet = "0.34.0"
+colored = "2.1.0"
+clap = { version = "4.4.11", features = ["derive"] }
+futures = "0.3.30"
+async-stream = "0.3.5"
+dns-lookup = "2.0.4"
